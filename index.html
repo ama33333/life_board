@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a3a6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Productivity Board</title>
+<title>Life Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
@@ -338,7 +338,7 @@ function commitQuiet(){S.updatedAt=Date.now();persist();scheduleSync()}
 /* ---------- infrastructure UI ---------- */
 let view='today', editMode=false, selOn=false, sel=new Set(), calMode='week', calDate=new Date(), calScrolled=false;
 const A={}, F={}, CH={};
-const NAVG=[['Productivité',[['today','Accueil','today'],['cal','Calendrier','cal'],['habits','Habitudes','flame'],['quests','Tâches','quest'],['notes','Notes','note']]],['Études et carrière',[['school','École','cap'],['work','Travail','brief']]],['Prendre soin',[['sport','Sport','sport'],['social','Social','users']]],['Style de vie',[['projects','Projets','layers']]],['Vision',[['goals','Mon année','goal'],['cinema','Cinéma','film']]],['Archives',[['mem','Mémoire','mem'],['me','Moi','me']]]];
+const NAVG=[['Organisation',[['today','Accueil','today'],['cal','Calendrier','cal'],['habits','Habitudes','flame'],['quests','Tâches','quest'],['notes','Notes','note']]],['Études et carrière',[['school','École','cap'],['work','Travail','brief']]],['Prendre soin',[['sport','Sport','sport'],['social','Social','users']]],['Style de vie',[['projects','Projets','layers']]],['Vision',[['goals','Mon année','goal'],['cinema','Cinéma','film']]],['Archives',[['mem','Mémoire','mem'],['me','Moi','me']]]];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
 function modal(html,cls=''){const m=$('#mr');m.innerHTML=`<div class="modal ${cls}">${html}</div>`;m.classList.add('on')}
 function closeModal(){$('#mr').classList.remove('on');$('#mr').innerHTML='';if(typeof dirty!=='undefined'&&dirty){dirty=false;render()}}
@@ -392,7 +392,7 @@ const catOpts=(mod,sel)=>MODS[mod]().cats.map(c=>`<option value="${c.id}" ${c.id
 const TITLES={today:()=>{const h=new Date().getHours();return (h<5||h>=18?'Bonsoir':h<12?'Bonjour':'Bon après-midi')+' '+esc(S.profile.name)},
   cal:()=>'Calendrier',sport:()=>'Sport',social:()=>'Social',school:()=>'École',work:()=>'Travail',projects:()=>'Projets',goals:()=>'Objectifs '+S.goals.year,quests:()=>'Quêtes',habits:()=>'Habitudes',cinema:()=>'Cinéma',notes:()=>'Notes',mem:()=>'Mémoire',me:()=>'Moi'};
 function renderSide(){
-  $('#side').innerHTML=`<div class="logo"><i>${ico('bolt')}</i><span>Productivity</span></div>`+
+  $('#side').innerHTML=`<div class="logo"><i>${ico('bolt')}</i><span>Life Board</span></div>`+
   NAVG.map(([g,l])=>`<div class="ngl">${g}</div>`+l.map(([k,n,i])=>`<button class="nav ${view===k?'on':''}" data-act="go" data-v="${k}">${ico(i)}<span>${n}</span></button>`).join('')).join('')+
   `<div class="sp"></div><button class="nav ${editMode?'on':''}" data-act="editmode" ${view!=='today'?'style="display:none"':''}>${ico('edit')}<span>Éditer l\'accueil</span></button>`;
 }
@@ -863,7 +863,7 @@ VIEWS.me=()=>{const m0=dk(new Date(new Date().getFullYear(),new Date().getMonth(
   <div class="card"><h3>${ico('star')} Humeur (30 jours)</h3><div class="row w" style="gap:4px">${Array.from({length:30},(_,i)=>{const v=S.mood[dk(addD(new Date(),i-29))]||0;return `<div title="${v?MOODL[v-1]:''}" style="width:20px;height:20px;border-radius:7px;background:${v?`rgba(${124-(v-1)*8},${192+(v-1)*12},${255-(v-1)*18},${.35+v*.13})`:'rgba(255,255,255,.1)'}"></div>`}).join('')}</div></div>
   <div class="card"><h3>${ico('cloud')} Compte et données</h3><div class="mut" id="acc"></div><div class="row w" style="margin-top:12px"><button class="btn sm" data-act="account">Compte</button><button class="btn sm g" data-act="export">Exporter</button><label class="btn sm g" style="cursor:pointer">Importer<input type="file" accept=".json" id="imp" style="display:none"></label><button class="btn sm g" data-act="wipe">Repartir à zéro</button></div>${bkList()}</div></div>`};
 F.prof=fd=>{S.profile.name=fd.get('n').trim()||'Amandine';commit();toast('Enregistré')};
-A.export=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='productivity_board_'+TODAY()+'.json';a.click()};
+A.export=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='life_board_'+TODAY()+'.json';a.click()};
 document.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const n=migrate(JSON.parse(t));autoBackup('avant import');S=n;commit();toast('Données importées')}catch(x){toast('Fichier invalide')}})}});
 
 const BK='board_backups';
@@ -1072,7 +1072,7 @@ Object.assign(IC,{
 });
 /* menu latéral (nouvel ordre) */
 NAVG.length=0;
-NAVG.push(['Productivité',[['today','Accueil','today'],['cal','Calendrier','cal'],['habits','Habitudes','flame'],['routines','Routines','sun'],['quests','Tâches','quest'],['notes','Notes','note']]],
+NAVG.push(['Organisation',[['today','Accueil','today'],['cal','Calendrier','cal'],['habits','Habitudes','flame'],['routines','Routines','sun'],['quests','Tâches','quest'],['notes','Notes','note']]],
  ['Études et carrière',[['school','École','cap'],['work','Travail','brief']]],
  ['Prendre soin',[['sport','Sport','sport'],['social','Social','users'],['wellbeing','Bien-être','heart']]],
  ['Style de vie',[['projects','Projets','layers'],['library','Bibliothèque','book'],['house','Maison','house'],['finance','Finances','wallet']]],
@@ -1679,15 +1679,15 @@ document.addEventListener('change',e=>{if(e.target.id==='filmimp'){const f=e.tar
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function icsFold(l){const o=[];while(l.length>73){o.push(l.slice(0,73));l=' '+l.slice(73)}o.push(l);return o.join('\r\n')}
 const icsD=k=>k.replace(/-/g,''),icsT=h=>h.replace(':','')+'00';
-function buildICS(alarm){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Productivity Board//FR','CALSCALE:GREGORIAN','X-WR-CALNAME:Productivity Board'];
-  S.events.forEach(e=>{if(!e.date)return;L.push('BEGIN:VEVENT','UID:'+e.id+'@productivity-board','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z');
+function buildICS(alarm){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Board//FR','CALSCALE:GREGORIAN','X-WR-CALNAME:Life Board'];
+  S.events.forEach(e=>{if(!e.date)return;L.push('BEGIN:VEVENT','UID:'+e.id+'@life-board','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z');
    if(e.allDay){L.push('DTSTART;VALUE=DATE:'+icsD(e.date),'DTEND;VALUE=DATE:'+icsD(dk(addD(pd(e.date),1))))}
    else{const en=e.end&&e.end>e.start?e.end:e.start;L.push('DTSTART:'+icsD(e.date)+'T'+icsT(e.start||'09:00'),'DTEND:'+icsD(e.date)+'T'+icsT(en||'10:00'))}
    L.push('SUMMARY:'+icsEsc(e.title));if(e.note)L.push('DESCRIPTION:'+icsEsc(e.note));
    const rr={weekly:'FREQ=WEEKLY',biweekly:'FREQ=WEEKLY;INTERVAL=2',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'}[e.repeat];if(rr)L.push('RRULE:'+rr);
    if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),e.allDay?'TRIGGER;RELATED=START:PT9H':'TRIGGER:-PT30M','END:VALARM');
    L.push('END:VEVENT')});L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
-A.icsexp=()=>{if(!S.events.length){toast('Aucun événement à exporter');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildICS(true)],{type:'text/calendar'}));a.download='productivity_board.ics';a.click();toast(S.events.length+' événements exportés')};
+A.icsexp=()=>{if(!S.events.length){toast('Aucun événement à exporter');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildICS(true)],{type:'text/calendar'}));a.download='life_board.ics';a.click();toast(S.events.length+' événements exportés')};
 {const tc=TOOLS.cal;TOOLS.cal=()=>tc()+`<button class="chip sm" data-act="icsexp">Exporter .ics</button>`}
 /* ---------- Ambiance de concentration (sons générés + liens) ---------- */
 const AMBS=[['white','Bruit blanc'],['pink','Bruit rose'],['brown','Bruit brun'],['rain','Pluie'],['waves','Vagues'],['wind','Vent']];
@@ -1716,7 +1716,7 @@ F.amblink=fd=>{const u=fd.get('u').trim();if(!safeUrl(u)){toast('Le lien doit co
 A.amblinkdel=el=>{ambLinks().splice(+el.dataset.i,1);persist();A.amb()};
 {const o=pomoBody;pomoBody=function(){return o().replace('<button class="chip sm" data-act="pomoset">','<button class="chip sm" data-act="amb">🎧 Ambiance</button> <button class="chip sm" data-act="pomoset">')};WB.pomo=pomoBody}
 /* ---------- compte & synchronisation Supabase ---------- */
-let sb=null,USER=null,syncT=null;window.SYNC='local';
+let sb=null,USER=null,syncT=null;const LOCK=!!SUPABASE_URL;window.SYNC='local';
 let cfg={url:SUPABASE_URL,key:SUPABASE_ANON_KEY};
 if(!cfg.url){try{const c=JSON.parse(localStorage.getItem('board_sb_cfg')||'{}');cfg.url=c.url||'';cfg.key=c.key||''}catch(e){}}
 try{if(cfg.url)cfg.url=new URL(cfg.url.trim()).origin;cfg.key=(cfg.key||'').trim()}catch(e){}
@@ -1755,11 +1755,11 @@ A.keeplocal=async()=>{closeModal();S.updatedAt=Date.now();persist();await push()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&USER)pull()});
 
 function authScreen(msg=''){
-  $('#authroot').innerHTML=`<div class="auth"><div class="card"><div class="logo" style="padding:0 0 14px"><i>${ico('bolt')}</i><span style="font-size:20px">Productivity Board</span></div>
+  $('#authroot').innerHTML=`<div class="auth"><div class="card"><div class="logo" style="padding:0 0 14px"><i>${ico('bolt')}</i><span style="font-size:20px">Life Board</span></div>
   <form data-form="login"><label class="f">E-mail</label><input type="email" name="e" required autocomplete="email"><label class="f">Mot de passe</label><input type="password" name="p" required autocomplete="current-password">
   <div class="err" id="aerr">${msg}</div><button class="btn" style="width:100%;margin-top:14px">Se connecter</button></form>
   <button class="btn g" style="width:100%;margin-top:10px" data-act="google">Continuer avec Google</button>
-  <div class="row" style="justify-content:space-between;margin-top:14px"><button class="mut" data-act="forgot" style="text-decoration:underline">Mot de passe oublié ?</button><button class="mut" data-act="skiplogin" style="text-decoration:underline">Continuer sans compte</button></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><button class="mut" data-act="forgot" style="text-decoration:underline">Mot de passe oublié ?</button>${LOCK?'':'<button class="mut" data-act="skiplogin" style="text-decoration:underline">Continuer sans compte</button>'}</div>
   ${SUPABASE_URL?'':'<div style="text-align:center;margin-top:12px"><button class="mut" data-act="cfgreset" style="text-decoration:underline;font-size:12px">Changer l\'URL / la clé Supabase</button></div>'}</div></div>`}
 A.cfgreset=()=>{try{localStorage.removeItem('board_sb_cfg')}catch(e){}location.reload()};
 function hideAuth(){$('#authroot').innerHTML=''}
@@ -1767,7 +1767,7 @@ F.login=async fd=>{const {error}=await sb.auth.signInWithPassword({email:fd.get(
 A.google=async()=>{const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});if(error||!data||!data.url){const e=$('#aerr');if(e)e.textContent='Erreur Google : '+(error?error.message:'pas de lien');return}const u=new URL(data.url);if(!u.searchParams.get('apikey'))u.searchParams.set('apikey',cfg.key);location.href=u.toString()};
 A.forgot=async()=>{const e=$('[name=e]').value.trim();if(!e){$('#aerr').textContent='Écris d\'abord ton e-mail ci-dessus.';return}
   const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});$('#aerr').style.color='#b9ffe0';$('#aerr').textContent=error?'Erreur : '+error.message:'Lien envoyé, regarde tes e-mails.'};
-A.skiplogin=()=>{try{sessionStorage.setItem('board_skip','1')}catch(e){}hideAuth()};
+A.skiplogin=()=>{if(LOCK)return;try{sessionStorage.setItem('board_skip','1')}catch(e){}hideAuth()};
 function newPwScreen(){$('#authroot').innerHTML=`<div class="auth"><div class="card"><h2 style="margin-bottom:6px">Nouveau mot de passe</h2><form data-form="newpw"><label class="f">Nouveau mot de passe (8 caractères min.)</label><input type="password" name="p" minlength="8" required><div class="err" id="aerr"></div><button class="btn" style="width:100%;margin-top:14px">Enregistrer</button></form></div></div>`}
 F.newpw=async fd=>{const {error}=await sb.auth.updateUser({password:fd.get('p')});if(error){$('#aerr').textContent=error.message;return}history.replaceState(null,'',location.pathname);hideAuth();toast('Mot de passe changé')};
 A.account=()=>{
@@ -1779,9 +1779,9 @@ A.syncnow=async()=>{closeModal();await pull();toast('Synchronisé')};
 A.logout=async()=>{closeModal();await sb.auth.signOut()};
 if(sb){sb.auth.onAuthStateChange((ev,session)=>{USER=session?session.user:null;useStore(USER);
   if(ev==='PASSWORD_RECOVERY'){newPwScreen();return}
-  if(USER){hideAuth();loadMeta();setSync('syncing');setTimeout(pull,0)}else{setSync('off');let sk=false;try{sk=sessionStorage.getItem('board_skip')}catch(e){}if(!sk)authScreen()}
+  if(USER){hideAuth();loadMeta();setSync('syncing');setTimeout(pull,0)}else{setSync('off');let sk=false;try{sk=!LOCK&&sessionStorage.getItem('board_skip')}catch(e){}if(!sk)authScreen()}
   render()});
-  sb.auth.getSession().then(({data})=>{if(!data.session){let sk=false;try{sk=sessionStorage.getItem('board_skip')}catch(e){}if(!sk&&!/type=recovery|access_token/.test(location.hash))authScreen()}})}
+  sb.auth.getSession().then(({data})=>{if(!data.session){let sk=false;try{sk=!LOCK&&sessionStorage.getItem('board_skip')}catch(e){}if(!sk&&!/type=recovery|access_token/.test(location.hash))authScreen()}})}
 
 /* ---------- démarrage ---------- */
 render();
