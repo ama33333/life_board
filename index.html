@@ -1095,7 +1095,8 @@ A.t3tab=el=>{S[el.dataset.k].tab=el.dataset.v;persist();render()};
 const addRow=(form,ph,extra='')=>`<form data-form="${form}" class="row" style="margin-top:12px">${extra}<input name="t" placeholder="${ph}" data-fid="${form}" required autocomplete="off"><button class="ib">${ico('plus')}</button></form>`;
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const dayLabel=k=>pd(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-const delBtn=(act,id,extra='')=>`<button class="ib" data-act="${act}" data-id="${id}" ${extra}>${ico('trash')}</button>`;
+const QEA={dreamdel:'dream',wishdel:'wish',tripdel:'trip',shopdel:'shop',watchdel:'watch'};
+const delBtn=(act,id,extra='')=>(QEA[act]?`<button class="ib" title="Modifier" data-act="qedit" data-k="${QEA[act]}" data-id="${id}">${ico('edit')}</button>`:'')+`<button class="ib" data-act="${act}" data-id="${id}" ${extra}>${ico('trash')}</button>`;
 
 /* ================= Habitudes : moments de la journée ================= */
 const SLOTS=[['morning','Matin'],['day','Journée'],['evening','Soir']];
@@ -1406,7 +1407,7 @@ function socAvg(){const l=S.social.people;return l.length?Math.round(l.reduce((s
 VIEWS.social=()=>{const P=S.social.people,tk=TODAY();
   return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"><div class="card"><h3>${ico('users')} Mes objectifs sociaux</h3><div style="display:grid;place-items:center">${ring(socAvg(),'Moyenne','cette semaine / ce mois',120)}</div></div>
   ${P.map(p=>{const c=socCount(p),ls=S.social.log.filter(l=>l.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date)),last=ls[0];
-   return `<div class="card"><div class="row"><b class="jk" style="font-size:17px;flex:1;cursor:pointer" data-act="socedit" data-id="${p.id}">${esc(p.name)}</b><span class="pill">${p.n}× / ${p.per==='week'?'semaine':p.per==='year'?'an':'mois'}</span></div>
+   return `<div class="card"><div class="row"><b class="jk" style="font-size:17px;flex:1;cursor:pointer" data-act="socedit" data-id="${p.id}">${esc(p.name)}</b><button class="ib" title="Modifier" data-act="socedit" data-id="${p.id}">${ico('edit')}</button><span class="pill">${p.n}× / ${p.per==='week'?'semaine':p.per==='year'?'an':'mois'}</span></div>
    <div class="row" style="gap:14px;margin:12px 0">${mring(Math.min(100,Math.round(c/(p.n||1)*100)),56)}<div><b style="font-size:20px">${c}/${p.n}</b><div class="mut2">${last?'Dernière fois : '+pd(last.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Pas encore vu'}</div></div></div>
    <div class="row"><button class="btn sm" data-act="socseen" data-id="${p.id}">${ls.some(l=>l.date===tk)?'Vu aujourd\'hui ✓':'Je les ai vu(e)s aujourd\'hui'}</button><button class="chip sm" data-act="socdate" data-id="${p.id}">Autre date</button></div></div>`}).join('')}</div>
   ${P.length?'':'<div class="empty">Clique sur + pour ajouter une personne et son objectif.</div>'}`};
@@ -1715,6 +1716,18 @@ A.amb=()=>{const v=S.ambVol||{};modal(`${mhead('🎧 Ambiance de concentration')
 F.amblink=fd=>{const u=fd.get('u').trim();if(!safeUrl(u)){toast('Le lien doit commencer par https://');return}ambLinks().push({n:fd.get('n').trim(),u});persist();A.amb()};
 A.amblinkdel=el=>{ambLinks().splice(+el.dataset.i,1);persist();A.amb()};
 {const o=pomoBody;pomoBody=function(){return o().replace('<button class="chip sm" data-act="pomoset">','<button class="chip sm" data-act="amb">🎧 Ambiance</button> <button class="chip sm" data-act="pomoset">')};WB.pomo=pomoBody}
+/* ---------- Modifier rapidement (rêves, wishlist, voyages, courses, watchlist) ---------- */
+const QE={
+ dream:{list:()=>S.bucket.dreams,f:[['t','Texte']]},
+ wish:{list:()=>S.bucket.wish,f:[['t','Objet'],['price','Prix (€)','number'],['link','Lien'],['why','Note']]},
+ trip:{list:()=>S.bucket.trips,f:[['place','Destination'],['emoji','Emoji'],['when','Quand ?']]},
+ shop:{list:()=>shopList().items,f:[['t','Article'],['qty','Quantité']]},
+ watch:{list:()=>S.cinema.items,f:[['title','Titre'],['note','Note']]}};
+A.qedit=el=>{const q=QE[el.dataset.k],o=q.list().find(x=>x.id===el.dataset.id);if(!o)return;
+  modal(`${mhead('Modifier')}<form data-form="qedit"><input type="hidden" name="k" value="${el.dataset.k}"><input type="hidden" name="id" value="${o.id}">
+  ${q.f.map(([k,l,ty])=>`<label class="f">${l}</label><input name="${k}" type="${ty||'text'}" ${ty==='number'?'step="0.01" min="0"':''} value="${esc(o[k]==null?'':o[k])}">`).join('')}
+  <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">Enregistrer</button></div></form>`)};
+F.qedit=fd=>{const q=QE[fd.get('k')],o=q.list().find(x=>x.id===fd.get('id'));if(!o)return;q.f.forEach(([k,l,ty])=>{const v=fd.get(k);o[k]=ty==='number'?(+v||0):(v||'').trim()});closeModal();commit()};
 /* ---------- compte & synchronisation Supabase ---------- */
 let sb=null,USER=null,syncT=null;const LOCK=!!SUPABASE_URL;window.SYNC='local';
 let cfg={url:SUPABASE_URL,key:SUPABASE_ANON_KEY};
