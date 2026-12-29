@@ -1747,15 +1747,15 @@ const metaKey=()=>'board_meta_'+(USER?USER.id:'');
 function loadMeta(){try{META=JSON.parse(localStorage.getItem(metaKey())||'{}')}catch(e){META={}}META.lastSyncedAt=META.lastSyncedAt||0}
 function saveMeta(){try{localStorage.setItem(metaKey(),JSON.stringify(META))}catch(e){}}
 function setSync(s){window.SYNC=s;const c=$('[data-act="account"].chip');if(c)c.innerHTML=syncChip().replace(/^<button[^>]*>|<\/button>$/g,'');const a=$('#acc');if(a)a.textContent=accText()}
-const accText=()=>!sb?'Mode local : tes données restent dans ce navigateur. Configure Supabase pour les retrouver partout.':USER?`Connectée : ${USER.email} · ${window.SYNC==='error'?'hors-ligne, nouvel essai bientôt':'synchronisé'}`:'Non connectée : les données restent sur cet appareil.';
+const accText=()=>!sb?'Mode local : tes données restent dans ce navigateur. Configure Supabase pour les retrouver partout.':USER?`Connectée : ${USER.email} · ${window.SYNC==='error'?'erreur de synchronisation : '+esc(window.SYNCERR||'inconnue')+' (nouvel essai bientôt)':'synchronisé'}`:'Non connectée : les données restent sur cet appareil.';
 function scheduleSync(){if(!sb||!USER)return;clearTimeout(syncT);syncT=setTimeout(push,1400)}
 async function push(){if(!sb||!USER)return;setSync('syncing');
   const snap=S.updatedAt;const {error}=await sb.from(TABLE).upsert({user_id:USER.id,data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){console.warn(error);setSync('error');syncT=setTimeout(push,15000);return}
+  if(error){console.warn(error);window.SYNCERR=(error.message||'')+(error.code?' ['+error.code+']':'');setSync('error');syncT=setTimeout(push,15000);return}
   META.lastSyncedAt=snap;saveMeta();setSync('idle')}
 async function pull(){if(!sb||!USER)return;setSync('syncing');
   const {data,error}=await sb.from(TABLE).select('data').eq('user_id',USER.id).maybeSingle();
-  if(error){console.warn(error);setSync('error');if(/relation|does not exist|schema cache/i.test(error.message))toast('Table '+TABLE+' introuvable : lance le SQL dans Supabase');return}
+  if(error){console.warn(error);window.SYNCERR=(error.message||'')+(error.code?' ['+error.code+']':'');setSync('error');if(/relation|does not exist|schema cache/i.test(error.message))toast('Table '+TABLE+' introuvable : lance le SQL dans Supabase');return}
   if(!data||!data.data){const a=anonSnap();if(a&&S.updatedAt===0){setSync('idle');claimPrompt(a);return}await push();return}
   const r=data.data.updatedAt||0,l=S.updatedAt;
   if(r===l){META.lastSyncedAt=l;saveMeta();setSync('idle');return}
