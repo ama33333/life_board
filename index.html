@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a3a6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life Board">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Life Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1797,6 +1803,8 @@ if(sb){sb.auth.onAuthStateChange((ev,session)=>{USER=session?session.user:null;u
   sb.auth.getSession().then(({data})=>{if(!data.session){let sk=false;try{sk=!LOCK&&sessionStorage.getItem('board_skip')}catch(e){}if(!sk&&!/type=recovery|access_token/.test(location.hash))authScreen()}})}
 
 /* ---------- démarrage ---------- */
+/* mode hors-ligne + installation */
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 render();
 setInterval(()=>{if(view==='cal'&&calMode==='week'&&!$('#mr.on')){const n=$('.now');if(n){const d=new Date();n.style.top=((d.getHours()*60+d.getMinutes()-H0*60)/60*RH)+'px'}}},60000);
 </script>
